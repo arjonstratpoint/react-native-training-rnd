@@ -15,6 +15,12 @@ In a walkthrough that pins Node with nvm, the `cat > .nvmrc << 'EOF' ... EOF` st
 **before** `nvm use` in the same fenced block. Creating the pin file after the `nvm use` command
 makes the block internally inconsistent for a learner copying it end to end.
 
+## SDK 58 app.json schema rejects `newArchEnabled`
+
+React Native 0.88 / Expo SDK 58 runs the New Architecture always on, so `newArchEnabled` is no longer
+a valid `expo` config field. A sample `app.json` containing it makes `npx expo-doctor` fail the
+"Check Expo config schema" check. Omit the key entirely and state the always-on behavior in prose.
+
 ## Indented bash fences need tolerant extraction
 
 Code fences nested under bullet lists carry leading spaces in raw Markdown. A `^```bash` extractor

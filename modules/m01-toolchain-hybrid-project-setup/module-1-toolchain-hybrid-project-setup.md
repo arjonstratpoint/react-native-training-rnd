@@ -81,7 +81,7 @@ native modules are linked; the Development Client is what you use once native co
 
 | Path | Responsibility |
 | --- | --- |
-| `app.json` | App identity: name, slug, bundle ID / package, version, New Architecture flag, icon and splash. |
+| `app.json` | App identity: name, slug, bundle ID / package, version, icon and splash. New Architecture is always on in SDK 58 — do not add a `newArchEnabled` key. |
 | `tsconfig.json` | Strict TypeScript settings for the app. |
 | `babel.config.js` | Babel preset used by Expo (and any transform plugins you add). |
 | `metro.config.js` | Metro configuration, wrapped with NativeWind's CSS input. |
@@ -268,7 +268,6 @@ cat > app.json << 'EOF'
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.training.personalprofile"
@@ -332,7 +331,9 @@ git status --short
 
 **Check:** the `expo` dependency resolves to `~58.x`, `.nvmrc` contains `24`, `eas.json` has all
 three profiles, and `git status --short` does **not** list `ios/` or `android/` — managed projects
-generate those folders only when a native build is requested.
+generate those folders only when a native build is requested. Do **not** add `newArchEnabled` to
+`app.json`: SDK 58 rejects it as an unknown field, and `npx expo-doctor` will fail the config schema
+check. New Architecture is already always on in this stack.
 
 ---
 
