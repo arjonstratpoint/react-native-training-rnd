@@ -53,8 +53,8 @@ dependency disappears before you take it on.*
 3. For each dependency, check: last release date, New Architecture support, and its standing on
    React Native Directory.
 4. Write a one-page lock-in audit: every dependency, who maintains it, what happens if it stops
-   being maintained, and your exit plan if it does. Ask your trainer for the filled-in example row
-   to match the format against.
+   being maintained, and your exit plan if it does. Match your audit to the trainer-approved example
+   row (D-004) reproduced in Walkthrough 6 of the module guide.
 5. Run `npx expo-doctor` again and resolve anything new it flags.
 
 **You build and capture.** The three modules working on both platforms, and the lock-in audit ready

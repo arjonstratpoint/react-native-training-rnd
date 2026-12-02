@@ -331,6 +331,32 @@ npx expo run:android
 Replace the entry component with a screen that exercises all three modules: safe-area insets,
 AsyncStorage read/write, and an Ionicons glyph.
 
+First create the storage adapter. The lock-in audit names this file as the exit seam, so it has to
+exist as real code — one module to swap if AsyncStorage is ever replaced:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+mkdir -p src/storage
+cat > src/storage/profileStorage.js << 'EOF'
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const PROFILE_NAME_KEY = 'profile:displayName';
+
+export async function loadDisplayName() {
+  const value = await AsyncStorage.getItem(PROFILE_NAME_KEY);
+  return value ?? '';
+}
+
+export async function saveDisplayName(name) {
+  await AsyncStorage.setItem(PROFILE_NAME_KEY, name);
+}
+EOF
+ls -l src/storage
+```
+
+**Check:** `src/storage/profileStorage.js` exists and exports `loadDisplayName` and
+`saveDisplayName`. The screen imports these two functions and never imports AsyncStorage directly.
+
 The M01 template normally has `App.tsx`; some template versions leave `App.js` instead. This command
 writes to whichever entry component already exists, so you end up with exactly one:
 
@@ -341,15 +367,13 @@ APP_FILE="App.tsx"
 cat > "$APP_FILE" << 'EOF'
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loadDisplayName, saveDisplayName } from './src/storage/profileStorage';
 import {
   SafeAreaProvider,
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-
-const STORAGE_KEY = 'profile:displayName';
 
 function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -360,11 +384,11 @@ function ProfileScreen() {
   useEffect(() => {
     let cancelled = false;
 
-    AsyncStorage.getItem(STORAGE_KEY)
+    loadDisplayName()
       .then((value) => {
         if (cancelled) return;
-        setSavedName(value ?? '');
-        setName(value ?? '');
+        setSavedName(value);
+        setName(value);
         setStatus(value ? 'loaded' : 'empty');
       })
       .catch((error) => {
@@ -379,7 +403,7 @@ function ProfileScreen() {
 
   const save = async () => {
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, name.trim());
+      await saveDisplayName(name.trim());
       setSavedName(name.trim());
       setStatus('saved');
     } catch (error) {
@@ -517,8 +541,8 @@ For each one, record: New Architecture support, iOS/Android coverage, and whethe
 actively maintained. Do not accept "it works on my machine" as the check.
 
 Now write the audit. It is one page, it covers every **runtime** dependency in `package.json`
-(development tooling is listed separately in one line), and it matches the format of the worked
-example row below.
+(development tooling is listed separately in one line), and it matches the trainer-approved example
+row below (D-004).
 
 ```bash
 cd ~/Projects/PersonalProfileApp
@@ -530,7 +554,7 @@ Last reviewed: 2026-11-09
 Scope: every runtime dependency in `package.json` `dependencies`. Development-only tooling is listed
 at the bottom and is not shipped in the app.
 
-## Worked example row (match this format)
+## Example row — trainer-approved format (D-004)
 
 | Dependency | Maintainer | Last release checked | New Architecture | React Native Directory | If maintenance stops | Exit plan |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -568,9 +592,11 @@ named maintainer, a checked release, a New Architecture note and a concrete exit
 "Last reviewed" date and versions with what your own `npm view` commands printed — this is a snapshot,
 not a permanent claim.
 
-Ask your trainer for their filled-in example row and compare formats. If your trainer's format
-differs, follow theirs and keep the same four facts: maintainer, last release, risk if maintenance
-stops, exit plan.
+The table above is the trainer-approved example row (D-004). Match its seven columns exactly —
+`Dependency`, `Maintainer`, `Last release checked`, `New Architecture`, `React Native Directory`,
+`If maintenance stops`, `Exit plan` — so your audit and the review compare like with like. Every row
+still needs the four facts: a named maintainer, a checked release, the risk if maintenance stops, and
+a concrete exit plan.
 
 ---
 
@@ -648,9 +674,10 @@ done — and note what it caught for the write-up.
 3. **Audit a fourth package.** Pick a package you are considering (for example `expo-haptics`,
    `react-native-mmkv` or `react-native-svg`). Run the same four safety checks, add a row to the
    audit, and decide keep / defer / reject with one sentence of reasoning.
-4. **Make storage failure visible.** Wrap the AsyncStorage read in a `try/catch` that falls back to
-   `''`, then corrupt the stored value with `AsyncStorage.setItem(STORAGE_KEY, 'not-json')` in a
-   temporary effect. Confirm the screen still renders and the status explains the fallback.
+4. **Make storage failure visible.** Wrap the adapter's read in a `try/catch` that falls back to
+   `''`, then corrupt the stored value with `AsyncStorage.setItem('profile:displayName',
+   'not-json')` in a throwaway effect. Confirm the screen still renders and the status explains the
+   fallback.
 5. **Prove the safe area, don't assume it.** Log `useSafeAreaInsets()` on an iPhone with a notch and
    on an Android emulator with a punch-hole camera. Record both inset values and explain the
    difference in two sentences.
@@ -673,6 +700,19 @@ Answer these in your own words before checking the Appendix.
    one despite it being popular?
 5. What do `eas build` and `eas submit` each do, and why does this course keep committed `ios/` and
    `android/` folders instead of relying on `expo prebuild`?
+
+### Understanding Checklist
+
+- [ ] I can defend each of the three module choices with the hybrid rule, naming the exit I keep for
+      each one.
+- [ ] I can explain what autolinking wires up and why the icon font still needed a hand edit on both
+      platforms.
+- [ ] I can trace `Ionicons` from JSX to pixels on iOS and on Android, naming `UIAppFonts` and
+      `fonts.gradle` and the failure each one prevents.
+- [ ] I can run the four safety checks on a new package and give one concrete reason to reject a
+      popular one.
+- [ ] I can explain `eas build` versus `eas submit`, and why this course commits `ios/` and
+      `android/` instead of running `expo prebuild`.
 
 ---
 

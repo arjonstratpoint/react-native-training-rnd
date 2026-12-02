@@ -179,7 +179,9 @@ package.
   the stored name after a force-quit/relaunch; plus `docs/evidence/m02-ios-build.log`.
 - Android: the same three proofs on the emulator; plus `docs/evidence/m02-android-build.log`.
 - `npx expo-doctor` output with no errors.
-- The completed `docs/lock-in-audit.md`, reviewed against the trainer's example row, with one row per
+- The completed `docs/lock-in-audit.md`, reviewed against the trainer-approved example row (D-004 in
+  Walkthrough 6 of the module guide: `Dependency | Maintainer | Last release checked | New
+  Architecture | React Native Directory | If maintenance stops | Exit plan`), with one row per
   runtime dependency and an exit plan per row.
 - The audit review notes and the resolved feedback.
 

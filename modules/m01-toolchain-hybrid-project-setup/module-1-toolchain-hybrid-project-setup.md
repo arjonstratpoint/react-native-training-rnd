@@ -249,8 +249,9 @@ module.exports = {
 };
 EOF
 cat > global.css << 'EOF'
-@import "tailwindcss";
-@config "./tailwind.config.js";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 EOF
 cat > metro.config.js << 'EOF'
 const { getDefaultConfig } = require("expo/metro-config");
@@ -400,6 +401,10 @@ Produce a minified production-style JS bundle to see what Metro actually outputs
 npx expo export --platform ios --output-dir dist-check
 ls dist-check
 ```
+
+If the export stalls at `iOS ./index.ts 0.0% (0/1)`, check `global.css` first. This NativeWind setup
+uses Tailwind CSS v3, so the file must use `@tailwind base`, `@tailwind components` and
+`@tailwind utilities`. Tailwind v4-style CSS imports make the CSS child process fail.
 
 Now trace the path out loud, in your own words:
 

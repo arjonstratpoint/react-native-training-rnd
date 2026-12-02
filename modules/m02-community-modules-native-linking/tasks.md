@@ -8,8 +8,10 @@ best — and install and link a community module by hand.
 ## Setup
 
 - [ ] Read this stage's `brief.md` fully.
-- [ ] Ask your trainer for the filled-in example lock-in-audit row, so you know the format to match
-      before you start building yours.
+- [x] Match your lock-in-audit rows to the trainer-approved 7-column example row (D-004) in the
+      module guide's Walkthrough 6, so you know the format before you start building yours. — Evidence:
+      D-004 records the trainer-approved row; reproduced in
+      `module-2-community-modules-native-linking.md` Walkthrough 6.
 - [ ] Research the hybrid rule: when to reach for a community module vs. a small Expo utility.
 - [ ] Research how native linking works: autolinking, `pod install`, Gradle changes, and how an icon
       font gets registered on each platform (`UIAppFonts` in Info.plist, a Gradle script on
