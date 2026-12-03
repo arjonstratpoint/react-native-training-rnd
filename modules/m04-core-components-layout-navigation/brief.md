@@ -15,10 +15,10 @@ areas, the keyboard, dark mode and basic accessibility.
 ## Scope
 
 - `View`, `Text`, `Image`, `ScrollView`, `Pressable`, `TextInput` and `FlatList`.
-- Flexbox layout, `StyleSheet`, and keeping a small set of consistent design tokens. NativeWind
-  (Tailwind-style utility classes for React Native) is a documented optional alternative to
-  `StyleSheet` — ask your trainer whether this cohort allows it. `StyleSheet` is the default, and
-  the checkpoint doesn't care which one you used, only that the screens actually meet it.
+- Flexbox layout and a small set of consistent design tokens. This cohort uses **NativeWind**
+  (Tailwind-style utility classes for React Native) as the styling approach, per D-002 (Expo SDK 58
+  managed workflow + Development Client, TypeScript, NativeWind). NativeWind compiles to React
+  Native styles; the checkpoint is styling-agnostic and cares that the screens actually meet it.
 - Safe areas and window changes (resizable iPhone windows on iOS 27, foldables).
 - Keyboard handling.
 - Dark mode and dynamic text size.
@@ -29,12 +29,15 @@ areas, the keyboard, dark mode and basic accessibility.
 
 ## Stack constraints
 
-- Same pins as M01–M03. React Navigation: current stable major — confirm which one with your
-  trainer at the start of this module (it moves fast; don't assume it's still the version from when
-  this brief was written).
-- Optional: NativeWind, if your trainer confirms this cohort allows it in place of `StyleSheet`. It
-  adds a Babel/Metro config step and a dependency you'd then track against every Expo SDK upgrade —
-  weigh that against the typing-speed win before you install it.
+- Same pins as M01–M03 (D-001/D-002): Expo SDK 58 managed workflow + Development Client, TypeScript,
+  NativeWind, EAS profiles; Xcode 26.6.
+- **React Navigation 7.x** is pinned for this cohort (D-005, current stable 7.x line). Install with
+  `npx expo install` so Expo resolves SDK 58-compatible `@react-navigation/*`,
+  `react-native-screens`, and `react-native-gesture-handler` versions; follow the pinned major's
+  getting-started native tweaks.
+- **NativeWind** is the cohort styling choice (D-002), not an optional alternative. It adds a Babel
+  preset, Metro wrapper, global CSS, type reference, and a dependency to track on every Expo SDK
+  upgrade; install with `npx expo install` and keep the resolved versions recorded.
 
 ## Deliverable
 

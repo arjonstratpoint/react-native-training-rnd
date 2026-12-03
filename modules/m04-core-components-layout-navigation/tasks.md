@@ -8,18 +8,22 @@ areas, the keyboard, dark mode and basic accessibility.
 ## Setup
 
 - [ ] Read this stage's `brief.md` fully.
-- [ ] Confirm with your trainer: which React Navigation major this cohort pins (don't assume the
-      brief's version is still current — it moves fast).
-- [ ] Confirm with your trainer: whether this cohort allows NativeWind in place of `StyleSheet` for
-      this module (the default is `StyleSheet`; the checkpoint doesn't care which one you pick).
+- [x] React Navigation major pinned for this cohort: **React Navigation 7.x** (current stable 7.x
+      line, D-005). Install with `npx expo install` for SDK 58-compatible `@react-navigation/*`,
+      `react-native-screens`, and `react-native-gesture-handler`; follow the 7.x getting-started
+      native tweaks. — Evidence: `knowledge/rules/trainer-decisions.md` D-005; `modules/m04-core-components-layout-navigation/brief.md` §Stack constraints; `modules/m04-core-components-layout-navigation/module-4-core-components-layout-navigation.md` stack line and Walkthrough 1/4.
+- [x] Styling choice resolved for this cohort: **NativeWind** is the cohort styling approach per
+      D-002 (Expo SDK 58 managed workflow + Development Client, TypeScript, NativeWind), not an
+      optional `StyleSheet` alternative; the checkpoint remains styling-agnostic. — Evidence:
+      `knowledge/rules/trainer-decisions.md` D-002; `brief.md` §Scope/Stack constraints; `module-4-core-components-layout-navigation.md` stack line and Concept.
 - [ ] Research the core components you'll build with: `View`, `Text`, `Image`, `ScrollView`,
       `Pressable`, `TextInput`, `FlatList`.
-- [ ] Research Flexbox layout, `StyleSheet`, and how to keep a small set of consistent design
-      tokens.
+- [ ] Research Flexbox layout, NativeWind utility classes, and how to keep a small set of consistent
+      design tokens (CSS variables / theme tokens consumed by classes and React Navigation).
 - [ ] Research safe areas and window changes (resizable iPhone windows on iOS 27, foldables).
 - [ ] Research keyboard handling approaches on both platforms.
 - [ ] Research dark mode and dynamic text size support.
-- [ ] Research React Navigation's stack and tab navigators, typed params, and its native
+- [ ] Research React Navigation 7.x stack and tab navigators, typed params, and its native
       dependencies (`react-native-screens`, `react-native-gesture-handler`).
 - [ ] Research the API changes worth knowing: the Strict TypeScript API default, the removal of
       `InteractionManager`, and `ImageBackground`'s deprecation.

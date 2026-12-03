@@ -8,18 +8,19 @@
 > and the capstone.
 
 **Stack for this cohort:** React Native 0.88 · Expo SDK 58 · React 19.3.0 · Node.js 24 LTS ·
-New Architecture always on · CocoaPods · Android `compileSdk` 37 / `targetSdk` 36 ·
-**React Navigation: the current stable major — confirm which one your trainer pins before you
-install anything.** This guide was written against React Navigation 7.x; use `npx expo install`
-throughout so Expo picks SDK-compatible versions for you.
+New Architecture always on · managed workflow + Development Client · CocoaPods · Android `compileSdk` 37 / `targetSdk` 36 ·
+**React Navigation 7.x** (current stable 7.x line, pinned for this cohort per D-005). Use
+`npx expo install` throughout so Expo resolves SDK 58-compatible `@react-navigation/*`,
+`react-native-screens`, and `react-native-gesture-handler` versions; follow the React Navigation 7.x
+getting-started native tweaks before assuming none are needed.
 
-**Styling:** this cohort uses **NativeWind** (Tailwind-style `className` utilities) as the default —
-`StyleSheet` is no longer the teaching approach. NativeWind adds a Babel preset, a Metro wrapper, a
-global CSS file and one dependency you track on every Expo SDK upgrade; that cost is accepted here
-for faster styling. The checkpoint does not care which styling approach you used — it cares that
-the screens work, scale and are accessible. A few places still need plain JS style objects
-(Safe-area numbers, pressed opacity, React Navigation's native bar colors); those boundaries are
-called out where they appear.
+**Styling:** this cohort uses **NativeWind** (Tailwind-style `className` utilities) per D-002
+(Expo SDK 58 managed workflow + Development Client, TypeScript, NativeWind). NativeWind adds a Babel
+preset, a Metro wrapper, a global CSS file, type references, and a dependency you track on every
+Expo SDK upgrade; that cost is accepted here for faster styling. The checkpoint is styling-agnostic
+and cares that the screens work, scale, and are accessible. A few places still need plain JS style
+objects (safe-area numbers, pressed opacity, React Navigation's native bar colors); those boundaries
+are called out where they appear.
 
 By the end of this module your `PersonalProfileApp` will have three navigable screens, a working
 theme toggle, a validated edit form, profile data that survives an app restart, and a written
@@ -227,7 +228,7 @@ Do these in order. Each step has a **Check** that proves it worked before you mo
 `cat > … << 'EOF'` block writes a complete file — copy the whole block, including the closing
 `EOF`.
 
-### Walkthrough 1 — Lock the baseline and confirm the React Navigation major
+### Walkthrough 1 — Lock the baseline and confirm the cohort pins
 
 ```bash
 cd ~/Projects/PersonalProfileApp
@@ -238,10 +239,12 @@ ls -d ios android
 ```
 
 **Check:** `node -v` prints `v24.x`; `ios` and `android` exist; `npx expo-doctor` reports no errors;
-`git status` is clean or shows only intended M03 work. Ask your trainer one question and write the
-answer into your notes: **which React Navigation major is pinned for this cohort?** (This guide was
-written for 7.x.) NativeWind is already decided for this cohort — do not re-litigate the styling
-choice mid-lab; if the installed set cannot be made compatible, stop and report it.
+`git status` is clean or shows only intended M03 work. Record the cohort decisions in your notes
+before installing packages: **React Navigation 7.x** is pinned (D-005), and **NativeWind** is the
+cohort styling choice (D-002). This guide is written for React Navigation 7.x; use `npx expo install`
+so Expo resolves SDK 58-compatible versions. If the installed NativeWind/React Navigation set cannot
+be made compatible with SDK 58, stop and report it with the `npx expo-doctor` / `npx expo install --check`
+output rather than hand-picking versions.
 
 ---
 
