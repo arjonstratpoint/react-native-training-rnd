@@ -83,8 +83,9 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
 
 3. Generate three distinct icons (Python standard library only), then write `app.config.js` with
    the environment map. The full copy-pasteable icon generator and `app.config.js` are in the
-   [module guide](./module-3-ios-android-project-internals.md) under Walkthrough 3. The core of the
-   config is:
+   [module guide](./module-3-ios-android-project-internals.md) under Walkthrough 3. If you skipped
+   Step 1, run `npx expo install expo-splash-screen` first — the config plugin below cannot resolve
+   without it. The core of the config is:
 
    ```js
    const env = process.env.APP_ENV || 'development';
@@ -105,6 +106,10 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
      },
    };
    ```
+
+   If `app.json` is still in the project, copy any value you still need (for example `owner`) into
+   `app.config.js`, then move it aside with `mv app.json app.json.m03-backup`. Leaving both files in
+   place makes `npx expo-doctor` fail its config check.
 
 4. Write `eas.json` with `development`, `preview` and `production` profiles, each injecting the
    matching `APP_ENV` (`development`, `staging`, `production`) and using `apk` for Android so the

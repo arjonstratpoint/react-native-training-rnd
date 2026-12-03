@@ -267,6 +267,7 @@ Now write the config. Replace `REPLACE-WITH-YOUR-EAS-PROJECT-ID` with the ID fro
 
 ```bash
 cd ~/Projects/PersonalProfileApp
+npx expo install expo-splash-screen
 cat > app.config.js << 'EOF'
 const environments = {
   development: {
@@ -366,9 +367,18 @@ The three identity lines must show three different names and three different IDs
 print the ID you copied from `eas init` — not the `REPLACE-WITH-YOUR-EAS-PROJECT-ID` placeholder. If
 two identity lines share an ID, fix the map before continuing — that is an identity collision.
 
-> If a managed-era `app.json` is still present alongside `app.config.js`, Expo prefers
-> `app.config.js`. Move the old file aside with `mv app.json app.json.m03-backup` if you see
-> contradictory values.
+If `app.json` is still present, move it aside before the final `expo-doctor` check. Expo resolves
+`app.config.js`, but `expo-doctor` fails with "You have an app.json file ... your app.config.js is
+not using the values from it" while both exist:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+if [ -f app.json ]; then mv app.json app.json.m03-backup; fi
+```
+
+Copy any value you still need from `app.json` into `app.config.js` first — for example, keep
+`owner: 'your-expo-account'` if the old file had one. The old file stays on disk as
+`app.json.m03-backup`; it is ignored by Expo once it is renamed.
 
 ---
 
