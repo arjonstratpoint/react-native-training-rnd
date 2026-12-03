@@ -44,8 +44,8 @@ using EAS Build profiles instead of hand-editing Xcode schemes or Gradle flavors
       Dev/Staging/Prod as EAS build profiles that install side by side, using your own
       `app.config.js`/`eas.json` as the worked example. — Evidence: `write-up-template.md` §"How to build it (teach it to the next trainee)".
 - [x] Write "Concepts worth explaining": pick 1-2 ideas (what an EAS build profile actually
-      controls, or why native folders still need to be committed even though EAS does the
-      building) and explain each in your own words. — Evidence: `write-up-template.md` §"Concepts worth explaining".
+      controls, or why EAS can generate the native folders from the config when it builds) and
+      explain each in your own words. — Evidence: `write-up-template.md` §"Concepts worth explaining".
 - [x] Write "What tripped me up": identity collisions between profiles, confusion about where
       `app.config.js` vs. `eas.json` settings apply. — Evidence: `write-up-template.md` §"What tripped me up".
 - [x] Write "Checkpoint evidence": all three builds installed side by side with distinct names and
@@ -58,4 +58,4 @@ using EAS Build profiles instead of hand-editing Xcode schemes or Gradle flavors
       5 open-ended comprehension questions — one per distinct concept (reuse concepts if fewer than
       5 distinct ones exist — never pad with an unrelated question to hit the count), never yes/no,
       never containing the answer — and an Understanding Checklist with one self-assessable item
-      per question. — Evidence: `modules/m03-ios-android-project-internals/module-3-ios-android-project-internals.md` (authored at the mandated path for `module_03.md`; 5 open-ended questions + 5-item Understanding Checklist; passed this VALIDATE run).
+      per question. — Evidence: `modules/m03-ios-android-project-internals/module-3-ios-android-project-internals.md` (authored at the mandated path for `module_03.md`; 5 open-ended questions + 5-item Understanding Checklist; passed this VALIDATE run; revised 2026-12-02: D-001 Xcode 26.6, expo-splash-screen plugin, corrected Android SDK grep paths, canonical doc links, appVersionSource local; managed-workflow alignment against D-002 on 2026-12-03).

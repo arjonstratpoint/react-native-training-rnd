@@ -19,11 +19,12 @@ same shape.
 
 ## A module can require the tool another module forbids
 
-M02 says do not run `expo prebuild` on the hand-managed project; M03 requires running it once to
-make the native folders legible. Resolve by running it on a throwaway copy (`mkdir -p`, `cp -R`,
-`npx expo prebuild --clean`, inspect, `rm -rf`) and proving with `git status --short` that the real
-project's committed `ios/` and `android/` folders are unchanged. Teach the copy as part of the
-walkthrough, not as a footnote.
+M02's guide was written around committed native folders; the cohort decision (D-002) and M01 use the
+managed workflow, where `ios/` and `android/` are generated on demand. M03 still runs `expo prebuild`
+once to make the native folders legible. Resolve the conflict by running it on a throwaway copy
+(`mkdir -p`, `cp -R`, `npx expo prebuild --clean`, inspect, `rm -rf`) and proving with
+`git status --short` that the real project stays clean. Teach the copy as part of the walkthrough,
+not as a footnote, and cite D-002 rather than M02's bare-workflow premise.
 
 ## Indented fences in write-ups
 

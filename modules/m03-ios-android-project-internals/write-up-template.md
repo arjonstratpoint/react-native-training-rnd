@@ -23,8 +23,8 @@ evidence folder at `docs/evidence/`:
 | Prod | `production` | Profile | `com.example.profile` | `assets/icon-prod.png` (indigo) |
 
 I also ran `npx expo prebuild --clean` once on a throwaway copy at `~/Projects/m03-prebuild-skim`,
-noted where the ID and version land, and deleted the copy. The real project's committed `ios/` and
-`android/` folders were untouched.
+noted where the ID and version land, and deleted the copy. The real project's native folders are
+generated on demand and not committed, so `git status` stayed clean.
 
 ## Why it's built this way (key decisions)
 
@@ -32,11 +32,15 @@ I used one `app.config.js` with an `environments` map keyed by `APP_ENV`. Each e
 name, bundle ID, Android package, icon and splash colour; the config reads
 `process.env.APP_ENV || 'development'` and fails loudly on an unknown value. That keeps a single
 reviewable source of identity instead of maintaining separate Xcode schemes or Gradle flavors.
+Splash is configured through the `expo-splash-screen` plugin, so the same environment colour flows
+into the native splash screen instead of a legacy `splash` field.
 
 The split with `eas.json` is deliberate: `eas.json` holds build mechanics — `developmentClient`,
 `distribution`, Android `apk` build type — and injects `APP_ENV` per profile. It contains no names
 or IDs. `app.config.js` holds identity and never knows which profile it is in. Changing a name is a
-config edit; changing how a build is produced is a profile edit.
+config edit; changing how a build is produced is a profile edit. `appVersionSource: "local"` keeps
+`version`, `buildNumber` and `versionCode` in `app.config.js`; a production team can switch to
+remote auto-increment later.
 
 In the generated native folders I found the iOS bundle ID as `PRODUCT_BUNDLE_IDENTIFIER` in the
 `.xcodeproj` and `CFBundleIdentifier` in `Info.plist`; the user-facing version as
@@ -52,8 +56,7 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
    ```bash
    cd ~/Projects/PersonalProfileApp
    node -v
-   ls -d ios android
-   npx expo install expo-dev-client
+   npx expo install expo-dev-client expo-splash-screen
    npx expo-doctor
    npx eas-cli@latest login
    npx eas-cli@latest whoami
@@ -61,8 +64,8 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
    npx eas-cli@latest project:info id
    ```
 
-2. Skim generated native folders on a **throwaway copy**, then delete it. The real folders must
-   stay untouched.
+2. Skim generated native folders on a **throwaway copy**, then delete it. The real project must
+   stay clean; the native folders are generated output, not committed source.
 
    ```bash
    mkdir -p ~/Projects/m03-prebuild-skim
@@ -71,12 +74,15 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
    npx expo prebuild --clean
    grep -n "PRODUCT_BUNDLE_IDENTIFIER" ios/*.xcodeproj/project.pbxproj | head -n 5
    grep -n "CFBundleIdentifier\|CFBundleShortVersionString\|CFBundleVersion" ios/PersonalProfileApp/Info.plist
-   grep -n "applicationId\|versionCode\|versionName\|minSdkVersion\|compileSdkVersion\|targetSdkVersion" android/app/build.gradle
+   grep -n "applicationId\|versionCode\|versionName" android/app/build.gradle
+   grep -n "minSdkVersion\|compileSdkVersion\|targetSdkVersion" android/build.gradle
+   grep -n "CFBundleURLSchemes\|profileapp" ios/PersonalProfileApp/Info.plist
+   grep -n "intent-filter\|profileapp" android/app/src/main/AndroidManifest.xml
    cd ~/Projects && rm -rf ~/Projects/m03-prebuild-skim
    ```
 
 3. Generate three distinct icons (Python standard library only), then write `app.config.js` with
-   the environment map. The full copy-pasteable version of both commands is in the
+   the environment map. The full copy-pasteable icon generator and `app.config.js` are in the
    [module guide](./module-3-ios-android-project-internals.md) under Walkthrough 3. The core of the
    config is:
 
@@ -90,6 +96,12 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
        ios: { bundleIdentifier: chosen.bundleIdentifier, buildNumber: '1' },
        android: { package: chosen.package, versionCode: 1 },
        scheme: 'profileapp',
+       plugins: [
+         [
+           'expo-splash-screen',
+           { image: chosen.icon, imageWidth: 200, resizeMode: 'contain', backgroundColor: chosen.splashColor },
+         ],
+       ],
      },
    };
    ```
@@ -100,6 +112,7 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
 
    ```json
    {
+     "cli": { "appVersionSource": "local" },
      "build": {
        "development": { "developmentClient": true, "distribution": "internal", "env": { "APP_ENV": "development" }, "android": { "buildType": "apk" } },
        "preview": { "distribution": "internal", "env": { "APP_ENV": "staging" }, "android": { "buildType": "apk" } },
@@ -112,10 +125,11 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
    collision:
 
    ```bash
+   cd ~/Projects/PersonalProfileApp
    mkdir -p docs/evidence
    touch docs/evidence/.gitkeep
    for env in development staging production; do
-     APP_ENV="$env" npx expo config --json | tee "docs/evidence/m03-config-$env.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log(c.extra.env,'|',c.name,'|',c.ios.bundleIdentifier,'|',c.android.package);});"
+     APP_ENV="$env" npx expo config --json | tee "docs/evidence/m03-config-$env.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log(c.extra.env,'|',c.name,'|',c.ios.bundleIdentifier,'|',c.android.package,'|',c.scheme);});"
    done
    ```
 
@@ -123,6 +137,7 @@ numbers in `android/build.gradle` were `compileSdk` 37 / `targetSdk` 36 with Exp
    distinct:
 
    ```bash
+   cd ~/Projects/PersonalProfileApp
    npx eas-cli@latest build --platform android --profile development
    npx eas-cli@latest build --platform android --profile preview
    npx eas-cli@latest build --platform android --profile production
@@ -142,11 +157,12 @@ produce and which environment variables are injected. It does not hold app ident
 that one variable and selects a different identity map entry. That is why one `eas build` command
 per profile is enough — there is no scheme or flavor to keep in sync.
 
-**Why the native folders are still committed when EAS builds them.** EAS compiles the native
-projects living in your repository; it does not own them. Native modules linked in M02, platform
-configuration and identity all need to be reviewable in Git so a fresh clone builds the same app.
-`expo prebuild` generates those folders from config and can overwrite hand-edits, which is why I
-ran it only on a throwaway copy. Building is a service; ownership of the native code stays mine.
+**Why the native folders are generated on demand when EAS builds them.** EAS Build resolves the app
+config and runs `expo prebuild` before it compiles, so the native projects are build output rather
+than source you maintain by hand. Identity, native modules and platform configuration are expressed
+in `app.config.js`, `eas.json` and config plugins, which stay reviewable in Git. `expo prebuild` can
+overwrite hand-edits, which is why I ran it only on a throwaway copy. Building is a service; the
+config is the source of truth.
 
 ## What tripped me up
 

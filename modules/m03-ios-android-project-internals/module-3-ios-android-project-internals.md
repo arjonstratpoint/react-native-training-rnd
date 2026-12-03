@@ -7,8 +7,8 @@
 > schemes or Gradle product flavors.
 
 **Stack for this cohort:** React Native 0.88 · Expo SDK 58 · React 19.3.0 · Node.js 24 LTS ·
-New Architecture always on · Xcode 26.4 or newer · Android `compileSdk` 37 / `targetSdk` 36 ·
-free tools only, plus a free-tier EAS account.
+New Architecture always on · managed workflow + Development Client · Xcode 26.6 · Android
+`compileSdk` 37 / `targetSdk` 36 · free tools only, plus a free-tier EAS account.
 
 By the end of this module your `PersonalProfileApp` will have three EAS build profiles — Dev,
 Staging and Prod — each producing an installable build with its own name, icon and bundle ID /
@@ -42,7 +42,7 @@ configured in one place — `app.config.js` — and read by both platforms at bu
 | Bundle ID / application ID | A reverse-DNS key that uniquely identifies the app to the OS: `CFBundleIdentifier` on iOS, `applicationId` on Android | `expo.ios.bundleIdentifier`, `expo.android.package` |
 | Version number | The user-facing release string (`1.0.0`) | `expo.version` |
 | Build number | The store-internal counter that must increase for each upload: `CFBundleVersion` on iOS, `versionCode` on Android | `expo.ios.buildNumber`, `expo.android.versionCode` |
-| Icon and splash | The home-screen image and the launch screen | `expo.icon`, `expo.splash`, `expo.android.adaptiveIcon` |
+| Icon and splash | The home-screen image and the launch screen | `expo.icon`, `expo.plugins` (`expo-splash-screen`), `expo.android.adaptiveIcon` |
 | URL scheme | A prefix such as `profileapp://` that lets links, browsers and other apps open yours | `expo.scheme`, `expo.android.intentFilters` |
 
 The **bundle ID / application ID is the part that decides whether two builds can coexist**. Three
@@ -54,15 +54,16 @@ then `2`, then `3`. You can ship build 4 of version `1.0.0` without changing wha
 
 ### Why `app.config.js` and not Xcode or Android Studio
 
-This is a bare project: you own `ios/` and `android/`, and they are committed to Git. That ownership
-does not mean you edit them by hand for routine identity changes.
+This is a managed Expo project: `ios/` and `android/` are generated on demand by `expo prebuild` or
+EAS Build and are not committed. That does not mean you edit them by hand for routine identity
+changes.
 
 - `app.config.js` is JavaScript, so it can branch. One file can describe Dev, Staging and Prod.
-- EAS Build reads the resolved config when it builds your committed native projects and writes the
-  values into the generated native files. You never open an Xcode scheme editor or add a Gradle
-  product flavor to get three variants.
-- Hand-edits to `Info.plist` or `build.gradle` are fragile: a later config change or regeneration
-  can replace them. Config as code is reviewable in a pull request.
+- EAS Build resolves the config and runs `expo prebuild` before it compiles, so the values land in
+  the generated native files. You never open an Xcode scheme editor or add a Gradle product flavor
+  to get three variants.
+- Hand-edits to `Info.plist` or `build.gradle` are fragile: the next prebuild can replace them.
+  Config as code is reviewable in a pull request.
 
 Keep the hand-edited by-hand path in mind as a future option, not this module's work. The
 capstone's Workshop D is where a deeper Xcode/Gradle release path lives.
@@ -97,7 +98,8 @@ platforms here — handling incoming links is a later concern.
 
 ### Android `minSdk`, `compileSdk` and `targetSdk`, at a glance
 
-These three numbers live in `android/build.gradle` and `android/app/build.gradle`:
+These three numbers are declared in `android/build.gradle` (Expo's `ext` block); the app-level
+`applicationId`, `versionCode` and `versionName` are in `android/app/build.gradle`:
 
 - **`minSdk`** — the oldest Android version you agree to support. Lower means more devices, more
   compatibility work.
@@ -112,10 +114,9 @@ You will read these values, not change them, in this module.
 
 ### A read-through of `ios/` and `android/`, not a rewrite
 
-Module 2 established that the native folders are committed and that `expo prebuild` is not part of
-the normal loop. This module keeps that rule: you will run `expo prebuild` **once on a throwaway
-copy** so the folders are no longer a black box, then delete the copy. The real project's native
-folders stay untouched.
+In this cohort's managed workflow the native folders are generated output, not committed source.
+This module makes them legible: you will run `expo prebuild` **once on a throwaway copy** so the
+folders are no longer a black box, then delete the copy. The real project stays clean.
 
 Out of scope here, deliberately: hand-made Xcode schemes, Gradle product flavors, the iOS scene
 migration, Swift Package Manager, an R8 fix and any by-hand signing. The architecture doc
@@ -128,13 +129,23 @@ lightened Module 3 to exactly this size.
 - `modules/m03-ios-android-project-internals/brief.md` — scope, Lab and Definition of done.
 - `docs/arch-docs/React Native Bare Workflow Curriculum — Solution Design.md` — the Module 3 row in
   Curriculum and Module Mapping, risk #3 ("Module 3 was overloaded"), decision #11 (SPM and the
-  native module lab cut), and the EAS-first / committed-native-folders design principles.
+  native module lab cut), and the EAS-first build decision. The cohort decisions (D-002) override
+  the document's bare-workflow premise; this module uses the managed workflow.
 - `modules/m02-community-modules-native-linking/module-2-community-modules-native-linking.md` —
-  the EAS orientation and `expo prebuild` sections you are building on.
-- Expo docs: **app configuration (`app.config.js`)**, **`eas.json` build profiles**, **EAS Build**,
-  **`expo prebuild`**, and **linking to your app with a URL scheme**.
-- Android docs: **app module `build.gradle`** (`applicationId`, `versionCode`, `versionName`,
-  `minSdk`, `targetSdk`, `compileSdk`) and **Play's `targetSdk` requirements**.
+  the EAS orientation and `expo prebuild` sections you are building on. M02 predates the cohort's
+  managed-workflow decision; where it describes committed native folders, D-002 and the M01 guide
+  are authoritative.
+- Expo docs: [app configuration (`app.config.js`)](https://docs.expo.dev/versions/latest/config/app/),
+  [`eas.json` build profiles](https://docs.expo.dev/build/eas-json/),
+  [EAS Build](https://docs.expo.dev/build/introduction/),
+  [`expo prebuild`](https://docs.expo.dev/workflow/prebuild/),
+  [linking into your app](https://docs.expo.dev/linking/into-your-app/), and
+  [`expo-splash-screen`](https://docs.expo.dev/versions/latest/sdk/splash-screen/).
+- Android docs: [app module `build.gradle`](https://developer.android.com/studio/build/configure-app-module)
+  (`applicationId`, `versionCode`, `versionName`) and
+  [Play's `targetSdk` requirements](https://developer.android.com/google/play/requirements/target-sdk).
+  The SDK numbers themselves are in `android/build.gradle`.
+- All external links checked 2026-12-03.
 - `docs/reference/module-6-express-basics.docx` is the stated primary format reference but is not
   present in this repo. The M01 and M02 module guides supply the section pattern instead.
 
@@ -153,8 +164,8 @@ development client installed.
 ```bash
 cd ~/Projects/PersonalProfileApp
 node -v
-ls -d ios android
-npx expo install expo-dev-client
+xcodebuild -version
+npx expo install expo-dev-client expo-splash-screen
 npx expo-doctor
 npx eas-cli@latest login
 npx eas-cli@latest whoami
@@ -162,10 +173,13 @@ npx eas-cli@latest init
 npx eas-cli@latest project:info id
 ```
 
-**Check:** `node -v` prints `v24.x`; `ios` and `android` exist; `npx expo-doctor` reports no errors;
-`whoami` prints the account you logged in with; `project:info id` prints an EAS project ID. Copy that
-ID — you will paste it into `app.config.js` in Walkthrough 3. If `eas init` already wrote an `eas`
-block into your config, that is expected; the next step replaces the config file deliberately.
+On Windows or Linux, skip `xcodebuild -version`; EAS Build supplies Xcode 26.6 in the cloud.
+
+**Check:** `node -v` prints `v24.x`; on macOS `xcodebuild -version` prints `Xcode 26.6`;
+`npx expo-doctor` reports no errors; `whoami` prints the account you logged in with; `project:info
+id` prints an EAS project ID. Copy that ID — you will paste it into `app.config.js` in Walkthrough 3.
+If `eas init` already wrote an `eas` block into your config, that is expected; the next step replaces
+the config file deliberately.
 
 ---
 
@@ -188,8 +202,9 @@ project. Now find where identity actually lands:
 cd ~/Projects/m03-prebuild-skim
 grep -n "PRODUCT_BUNDLE_IDENTIFIER" ios/*.xcodeproj/project.pbxproj | head -n 5
 grep -n "CFBundleIdentifier\|CFBundleShortVersionString\|CFBundleVersion" ios/PersonalProfileApp/Info.plist
-grep -n "applicationId\|versionCode\|versionName\|minSdkVersion\|compileSdkVersion\|targetSdkVersion" android/app/build.gradle
-grep -n "CFBundleURLTypes\|scheme" ios/PersonalProfileApp/Info.plist
+grep -n "applicationId\|versionCode\|versionName" android/app/build.gradle
+grep -n "minSdkVersion\|compileSdkVersion\|targetSdkVersion" android/build.gradle
+grep -n "CFBundleURLSchemes\|profileapp" ios/PersonalProfileApp/Info.plist
 grep -n "intent-filter\|profileapp" android/app/src/main/AndroidManifest.xml
 ```
 
@@ -197,9 +212,10 @@ If your iOS target folder is not named `PersonalProfileApp`, run `ls ios` and ad
 path in those commands.
 
 **Check:** you can point to a line for the iOS bundle ID, a line for the iOS short version and build
-number, a line for the Android `applicationId`, `versionCode` and `versionName`, a line for each SDK
-number, and the iOS/Android scheme declarations. Write those five locations down — you will use them
-in the write-up and in Exercise 3.
+number, a line for the Android `applicationId`, `versionCode` and `versionName` in
+`android/app/build.gradle`, a line for each SDK number in `android/build.gradle`, and the
+iOS/Android scheme declarations. Write those five locations down — you will use them in the
+write-up and in Exercise 3.
 
 Delete the copy and return to the real project:
 
@@ -210,8 +226,8 @@ cd ~/Projects/PersonalProfileApp
 git status --short
 ```
 
-**Check:** `PersonalProfileApp/ios` and `PersonalProfileApp/android` are unchanged — `git status`
-shows no modifications to native files from the skim.
+**Check:** the real `PersonalProfileApp` is unchanged — `git status` shows no native files from the
+skim, because `ios/` and `android/` are generated output and are not tracked.
 
 ---
 
@@ -291,11 +307,17 @@ module.exports = {
     orientation: 'portrait',
     userInterfaceStyle: 'light',
     icon: chosen.icon,
-    splash: {
-      image: chosen.icon,
-      resizeMode: 'contain',
-      backgroundColor: chosen.splashColor,
-    },
+    plugins: [
+      [
+        'expo-splash-screen',
+        {
+          image: chosen.icon,
+          imageWidth: 200,
+          resizeMode: 'contain',
+          backgroundColor: chosen.splashColor,
+        },
+      ],
+    ],
     scheme: 'profileapp',
     ios: {
       supportsTablet: true,
@@ -317,9 +339,11 @@ module.exports = {
         },
       ],
     },
-    extra: { env },
-    eas: {
-      projectId: 'REPLACE-WITH-YOUR-EAS-PROJECT-ID',
+    extra: {
+      env,
+      eas: {
+        projectId: 'REPLACE-WITH-YOUR-EAS-PROJECT-ID',
+      },
     },
   },
 };
@@ -333,11 +357,14 @@ cd ~/Projects/PersonalProfileApp
 for env in development staging production; do
   APP_ENV="$env" npx expo config --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log(c.extra.env,'|',c.name,'|',c.ios.bundleIdentifier,'|',c.android.package,'|',c.scheme);});"
 done
+APP_ENV=development npx expo config --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log(JSON.stringify(c.plugins));});"
+APP_ENV=development npx expo config --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log(c.extra.eas.projectId);});"
 ```
 
-The three lines must show three different names and three different IDs, with the same
-`profileapp` scheme. If two lines share an ID, fix the map before continuing — that is an identity
-collision.
+The three identity lines must show three different names and three different IDs, with the same
+`profileapp` scheme. The plugins line must include `expo-splash-screen`, and the project ID line must
+print the ID you copied from `eas init` — not the `REPLACE-WITH-YOUR-EAS-PROJECT-ID` placeholder. If
+two identity lines share an ID, fix the map before continuing — that is an identity collision.
 
 > If a managed-era `app.json` is still present alongside `app.config.js`, Expo prefers
 > `app.config.js`. Move the old file aside with `mv app.json app.json.m03-backup` if you see
@@ -351,7 +378,7 @@ collision.
 cd ~/Projects/PersonalProfileApp
 cat > eas.json << 'EOF'
 {
-  "cli": { "version": ">= 16.0.0" },
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
   "build": {
     "development": {
       "developmentClient": true,
@@ -381,7 +408,9 @@ this checkpoint; a real store upload would use `aab` for production instead.
 
 **Why the split matters:** `eas.json` never contains a name or a bundle ID. It only chooses how to
 build and which `APP_ENV` to inject. `app.config.js` never says which profile it is in. Change an
-identity in `app.config.js`; change a build setting in `eas.json`.
+identity in `app.config.js`; change a build setting in `eas.json`. `appVersionSource: "local"`
+keeps `version`, `buildNumber` and `versionCode` in `app.config.js`; a production team can switch
+to remote auto-increment later.
 
 ---
 
@@ -473,14 +502,16 @@ git status --short
 ```
 
 **Check:** `npx expo-doctor` reports no errors, and `git status` shows only the intentional changes
-(`app.config.js`, `eas.json`, `assets/`, `docs/evidence/`) — the committed native folders are
-unchanged by this module.
+(`app.config.js`, `eas.json`, `assets/`, `docs/evidence/`) — the generated native folders are not
+tracked, so none appear in the diff.
 
 ---
 
 ## What This Walkthrough Showed You
 
 - How to describe three environments in **one `app.config.js`** file using an environment variable.
+- How to configure the splash screen through the **`expo-splash-screen` config plugin** so it
+  follows the same environment colour.
 - Why the **bundle ID / application ID** — not the name or icon — decides whether builds coexist.
 - How **`eas.json` profiles** inject `APP_ENV` and control build settings, while `app.config.js`
   owns identity.
@@ -502,7 +533,8 @@ unchanged by this module.
    not an identity.
 3. **Annotate the native files.** On a fresh throwaway prebuild copy, write a short note naming the
    exact file and line for the iOS bundle ID, the iOS short version and build number, the Android
-   `applicationId`, `versionCode` and `versionName`, and both scheme declarations.
+   `applicationId`, `versionCode` and `versionName` (in `android/app/build.gradle`), each SDK number
+   (in `android/build.gradle`), and both scheme declarations.
 4. **Version versus build number.** Change only `ios.buildNumber` to `'2'` and
    `android.versionCode` to `2`, resolve the config, and confirm the user-facing `version` stayed
    `1.0.0`. Explain when you would bump each one.
@@ -526,7 +558,7 @@ Answer these in your own words before checking the Appendix.
 2. Describe what a build profile decides in `eas.json` and how that decision reaches the identity
    values in `app.config.js` for Dev, Staging and Prod.
 3. Trace the bundle ID and version from `app.config.js` into the generated iOS and Android files,
-   and explain why the native folders are still committed even when EAS does the compiling.
+   and explain how EAS produces those native files from the config when it compiles.
 4. Explain what a custom URL scheme adds to an app and how you would confirm the scheme reached
    both platforms without writing a handler.
 5. Explain what `minSdk`, `compileSdk` and `targetSdk` each govern, and why a store rule would push
@@ -549,8 +581,8 @@ each producing an installable build with a distinct name, icon and bundle ID / a
 all three installed side by side on one device or simulator. The repo contains `app.config.js`,
 `eas.json`, three icon files and `docs/evidence/` with the config logs, build list and side-by-side
 screenshot, plus a short note on where the bundle ID and version land in the generated native
-folders. The real project's committed `ios/` and `android/` folders are unchanged by this module's
-prebuild skim, and `npx expo-doctor` reports no errors.
+folders. The real project's `ios/` and `android/` folders are generated on demand and not committed;
+the prebuild skim runs on a throwaway copy, and `npx expo-doctor` reports no errors.
 
 ---
 
@@ -570,13 +602,15 @@ prebuild skim, and `npx expo-doctor` reports no errors.
    `preview`/`staging`, and Prod to `production`/`production`. One command per profile produces the
    corresponding variant.
 
-3. **Where identity lands, and why the folders stay committed.** EAS applies the resolved config to
-   the committed native projects: the bundle ID appears as `PRODUCT_BUNDLE_IDENTIFIER` and
-   `CFBundleIdentifier`, the user-facing version as `CFBundleShortVersionString` / `versionName`,
-   and the internal counter as `CFBundleVersion` / `versionCode`. The folders remain in Git because
-   native modules, linking decisions and platform configuration are code you review and own; EAS is
-   a build service, not the owner of your native source. `expo prebuild` is a generator that can
-   overwrite hand-edits, so it is used on a throwaway copy here.
+3. **Where identity lands, and how EAS generates the folders.** EAS Build resolves the config and
+   runs `expo prebuild` before it compiles, so the bundle ID appears as `PRODUCT_BUNDLE_IDENTIFIER`
+   and `CFBundleIdentifier`, the user-facing version as `CFBundleShortVersionString` / `versionName`,
+   and the internal counter as `CFBundleVersion` / `versionCode`. On Android, `applicationId`,
+   `versionCode` and `versionName` are in `android/app/build.gradle`, while `minSdk`, `compileSdk`
+   and `targetSdk` are in `android/build.gradle`. The folders are generated output, not committed
+   source: `app.config.js`, `eas.json` and config plugins are the reviewable source of truth. That
+   is why this module runs `expo prebuild` on a throwaway copy — regeneration can replace hand-edits,
+   so durable native customisations belong in config or a config plugin.
 
 4. **Custom URL scheme.** A scheme such as `profileapp` gives your app a prefix the OS can route to,
    so a link can open it. It is declared once in `app.config.js` via `scheme` and the Android intent
