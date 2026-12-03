@@ -271,10 +271,10 @@ cat > app.json << 'EOF'
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.training.personalprofile"
+      "bundleIdentifier": "com.example.profile.dev"
     },
     "android": {
-      "package": "com.training.personalprofile"
+      "package": "com.example.profile.dev"
     }
   }
 }
