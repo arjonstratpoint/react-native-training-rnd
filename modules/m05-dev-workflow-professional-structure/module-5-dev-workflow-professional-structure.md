@@ -231,6 +231,20 @@ cd ~/Projects/PersonalProfileApp
 npx expo start --dev-client
 ```
 
+If the iOS simulator opens with **Failed to load app from http://<your-mac-ip>:8081**, the app is
+trying to reach Metro over your Mac's LAN address and iOS is blocking the connection until the app
+has Local Network permission. On a Mac whose address is outside the private ranges (for example
+`173.16.x.x`), the dev client does not retry automatically. Bind the server to loopback instead:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+npx expo start --dev-client --localhost
+```
+
+Android is unaffected: the emulator reaches the same server through `adb reverse`. Use `--lan` only
+when a physical phone has to connect, and allow **Local Network** for the app in iOS Settings when
+it asks.
+
 In a second terminal, build and install each platform if the dev client is not already on the
 simulator/emulator:
 

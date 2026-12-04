@@ -34,6 +34,16 @@ module.exports = defineConfig([
 
 Otherwise `eslint .` can still traverse generated native output that the guide says is ignored.
 
+## iOS simulator needs loopback on a public-range LAN
+
+A Mac whose `en0` address is outside RFC1918 (for example `173.16.0.130` on a corporate network)
+makes the iOS dev client fail with `Failed to load app from http://<mac-ip>:8081`. The manifest
+`HEAD` probe is blocked by the iOS local-network gate, and `EXDevLauncherController.m` retries a
+failed probe only for hosts starting with `10.`, `172.` or `192.168.`. Android is unaffected because
+the emulator reaches Metro through `adb reverse tcp:8081 tcp:8081`. Teach
+`npx expo start --dev-client --localhost` for the iOS simulator; reserve `--lan` for a physical
+phone with Local Network permission granted.
+
 ## URLs inside single-quoted snippets
 
 The VALIDATE URL extractor (``grep -oE 'https?://[^ )>"`]+'``) includes a trailing `'` when a URL sits
