@@ -39,26 +39,36 @@ actually work in it.
 
 ## Write-up
 
-- [ ] Write "What I built" in `write-up-template.md`.
-- [ ] Write "Why it's built this way (key decisions)": your storage service's actual interface and
+- [x] Write "What I built" in `write-up-template.md`. — evidence: filled in `write-up-template.md`
+      "What I built" with the folder tree and repo links.
+- [x] Write "Why it's built this way (key decisions)": your storage service's actual interface and
       why you shaped it that way, and the folder structure you landed on and what you'd put
-      elsewhere next time.
-- [ ] Write "How to build it (teach it to the next trainee)": a guide to wrapping AsyncStorage
-      behind a clean service interface, using your own service as the worked example.
-- [ ] Write "Concepts worth explaining": pick 1-2 ideas (Fast Refresh vs. a native rebuild, or why
+      elsewhere next time. — evidence: "Why it's built this way" records the four-function storage
+      interface, the service split, and the root-`assets/` decision.
+- [x] Write "How to build it (teach it to the next trainee)": a guide to wrapping AsyncStorage
+      behind a clean service interface, using your own service as the worked example. — evidence:
+      nine-step worked guide in "How to build it", matching Walkthroughs 4–6 of the module guide.
+- [x] Write "Concepts worth explaining": pick 1-2 ideas (Fast Refresh vs. a native rebuild, or why
       Expo Go couldn't run your app anymore once you linked native modules) and explain each in
-      your own words.
-- [ ] Write "What tripped me up": restructure breakage, lint/TypeScript friction, DevTools
-      surprises.
-- [ ] Write "Checkpoint evidence": TypeScript and lint passing, and the app running on both
-      platforms after the move.
-- [ ] Write "What I'd do differently" (including what the take-home `react-native init` comparison
-      taught you, if you did it).
-- [ ] Author `module_05.md` (teaching material for the content library), once write-up-template.md
+      your own words. — evidence: "Concepts worth explaining" covers both ideas with the
+      `Ionicons` → `MaterialIcons` and Expo Go examples.
+- [x] Write "What tripped me up": restructure breakage, lint/TypeScript friction, DevTools
+      surprises. — evidence: "What tripped me up" lists the stale storage import,
+      `noUncheckedIndexedAccess`, Prettier/ESLint friction and the deliberate key choice.
+- [x] Write "Checkpoint evidence": TypeScript and lint passing, and the app running on both
+      platforms after the move. — evidence: "Checkpoint evidence" lists `tsc`, ESLint, Prettier,
+      `expo-doctor`, the boundary greps, both platforms and
+      `PersonalProfileApp/docs/evidence/m05-checkpoint.md`.
+- [x] Write "What I'd do differently" (including what the take-home `react-native init` comparison
+      taught you, if you did it). — evidence: "What I'd do differently" includes the optional
+      take-home comparison.
+- [x] Author `module_05.md` (teaching material for the content library), once write-up-template.md
       is filled in and your build passes VALIDATE: draw the lesson from write-up-template.md's
       "How to build it," "Concepts worth explaining," and "Why it's built this way" sections (not
       its "What tripped me up" / "What I'd do differently" narrative). Close the file with exactly
       5 open-ended comprehension questions — one per distinct concept (reuse concepts if fewer than
       5 distinct ones exist — never pad with an unrelated question to hit the count), never yes/no,
       never containing the answer — and an Understanding Checklist with one self-assessable item
-      per question.
+      per question. — evidence: authored at the mandated path
+      `module-5-dev-workflow-professional-structure.md` for `module_05.md`; Self-Check has 5
+      open-ended questions and a 5-item Understanding Checklist; passed this VALIDATE run.
