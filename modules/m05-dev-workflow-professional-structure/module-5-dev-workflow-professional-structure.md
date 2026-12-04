@@ -271,6 +271,69 @@ The current screens happen not to use the vector-icon font that M02 registered b
 may still render them. That is exactly the trap: Expo Go works until a screen touches the native
 surface. Add one real use of the linked icon first, so the difference is visible.
 
+The screens so far never render that font, so nothing has proved it is still registered. It often
+is not: M03 renamed the app and M04 rebuilt the development client, and `expo prebuild` regenerated
+`ios/` and `android/` from `app.config.js`, replacing the files M02 edited by hand. Check before you
+go further:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+for f in ios/*/Info.plist; do echo "[$f]"; /usr/libexec/PlistBuddy -c "Print :UIAppFonts" "$f" 2>&1; done
+grep -c "react-native-vector-icons/fonts.gradle" android/app/build.gradle
+```
+
+The first command must print `Ionicons.ttf`; the second must print `1` or more. If either is
+missing, re-register the font — a crossed box in the app is the same symptom:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+python3 - << 'PY'
+import glob
+import plistlib
+
+for plist_path in glob.glob("ios/*/Info.plist"):
+    with open(plist_path, "rb") as fh:
+        plist = plistlib.load(fh)
+    fonts = plist.setdefault("UIAppFonts", [])
+    if "Ionicons.ttf" not in fonts:
+        fonts.append("Ionicons.ttf")
+    with open(plist_path, "wb") as fh:
+        plistlib.dump(plist, fh)
+    print(plist_path, plist["UIAppFonts"])
+PY
+grep -q "react-native-vector-icons/fonts.gradle" android/app/build.gradle || cat >> android/app/build.gradle << 'EOF'
+
+project.ext.vectoricons = [
+    iconFontNames: ['Ionicons.ttf']
+]
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+EOF
+```
+
+That is a native change, so rebuild each platform once before testing Fast Refresh:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+npx expo run:ios
+```
+
+```bash
+cd ~/Projects/PersonalProfileApp
+npx expo run:android
+```
+
+> Have the iOS entry survive the next prebuild by copying the same list into `ios.infoPlist` in
+> `app.config.js`. Android has no config field for the Gradle font copy; re-apply the block after a
+> prebuild.
+
+`react-native-vector-icons` ships JavaScript without type declarations. Add the community types
+before importing it, so `AppIcon` stays typed once you tighten the compiler later in this module:
+
+```bash
+cd ~/Projects/PersonalProfileApp
+npm install --save-dev @types/react-native-vector-icons
+```
+
 Create the first shared component:
 
 ```bash
@@ -438,8 +501,19 @@ native resource change. You would register the font and rebuild with `npx expo r
 ### Walkthrough 3 — Debug with React Native DevTools
 
 Keep the dev-client server from Walkthrough 1 running and press `j` in that terminal. React Native
-DevTools opens; if it does not, run `npx expo start --dev-client` again and read the printed
-shortcut list.
+DevTools opens.
+
+If you see **Debug: No compatible apps connected, React Native DevTools can only be used with
+Hermes**, the app is still attached to an earlier Metro process. Restarting `npx expo start` does
+not reconnect a running app, so the inspector list stays empty until the bundle reloads. Open the
+in-app dev menu (`Cmd+D` in the iOS simulator, `Ctrl+M` or shake on Android), tap **Reload**, then
+press `j` again. Confirm the connection first if you prefer:
+
+```bash
+curl -s http://127.0.0.1:8081/json/list
+```
+
+An empty `[]` means no app is attached; a JSON entry naming the app and device means `j` will work.
 
 Set a breakpoint in the pre-restructure storage file:
 

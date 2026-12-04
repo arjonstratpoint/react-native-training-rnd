@@ -107,7 +107,8 @@ do it again.
    platforms. Without a baseline you cannot tell a restructure break from a pre-existing failure.
 2. **Prove the native boundary early.** Use an already-linked native resource — the M02
    `Ionicons.ttf` — in a real component (`AppIcon`), then open the app in Expo Go and in the
-   development build. Expo Go loads the JavaScript but renders the icon as a blank or missing glyph
+   development build. Confirm the M02 registration survived the M03/M04 prebuild first; if
+   `UIAppFonts` is missing, re-register the font and rebuild before comparing. Expo Go loads the JavaScript but renders the icon as a blank or missing glyph
    because its binary does not contain `Ionicons.ttf`; the development build renders the icon. That
    single comparison explains why this course uses development builds and why a native change needs
    `npx expo run:*`.
@@ -163,6 +164,15 @@ heavier tooling.
 - **Expo Go loaded the app before the restructure.** The current M04 screens do not use the linked
   vector-icon font, so Expo Go had nothing to fail on. That is the real trap: Expo Go works until it
   does not. Adding `AppIcon` in Walkthrough 2 made the mismatch observable instead of theoretical.
+- **The M02 font registration did not survive the native rebuild.** M03 renamed the app and M04
+  regenerated `ios/` and `android/`, so `UIAppFonts` and the Gradle font block were gone; the first
+  `AppIcon` rendered a crossed box even in the development build. I re-registered `Ionicons.ttf`,
+  moved the iOS entry into `ios.infoPlist` in `app.config.js` so prebuild keeps it, and rebuilt both
+  platforms. A crossed box is a missing native resource, not a JavaScript problem.
+- **`j` said no compatible apps were connected.** I had restarted Metro after the app was already
+  running, so the inspector targets were gone even though Hermes was enabled. Reloading the app from
+  the dev menu re-registered it; `curl http://127.0.0.1:8081/json/list` showed the device before `j`
+  worked.
 - **A stale `../storage/profileStorage` import survived the move.** `git mv` updated the file, not
   its importers. `npx tsc --noEmit` caught it immediately; the grep in Walkthrough 4 is there so a
   learner who skips the type check still finds it.
