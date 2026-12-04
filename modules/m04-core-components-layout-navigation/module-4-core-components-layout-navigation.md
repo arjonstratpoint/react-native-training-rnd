@@ -1103,9 +1103,25 @@ same `palette` object. Tapping **Clear all data** asks for confirmation before t
 
 The code is in place from Walkthroughs 5 and 6. Now prove it on both platforms.
 
+> **Dev-client note:** `npx expo start --dev-client` loads JS into an **already installed**
+> development build. It does not rebuild native code. If you changed native/config that affects the
+> app identity or native dependencies (for example `app.config.js` bundle ID/package, `eas.json`
+> profile, or packages that require a native rebuild), rebuild and reinstall the dev client before
+> starting Metro, or you may get a red screen / "No development build ..." / incompatible native
+> module errors. For the M03/M04 dev profile on Android:
+>
+> ```bash
+> cd ~/Projects/PersonalProfileApp
+> APP_ENV=development npx eas-cli@latest build --platform android --profile development
+> # install the resulting APK on the emulator/device, then:
+> APP_ENV=development npx expo start --dev-client
+> ```
+
+Start Metro for the development profile:
+
 ```bash
 cd ~/Projects/PersonalProfileApp
-npx expo start --dev-client
+APP_ENV=development npx expo start --dev-client
 ```
 
 In a second terminal, list the attached devices:
